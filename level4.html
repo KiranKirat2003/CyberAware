@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Level 4 - Vishing Awareness</title>
+    <style>
+        body { font-family: Arial; text-align: center; background-color: #0d0d0d; color: white; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
+        .legit-btn { background-color: #00ffcc; color: black; }
+        .fraud-btn { background-color: #ff4b5c; color: white; }
+        .hidden { display: none; }
+        .question-container { margin-bottom: 30px; }
+        audio { margin: 20px auto; display: block; }
+    </style>
+</head>
+<body>
+
+<h1>🔊 Level 4: Vishing Attack Simulation</h1>
+<p>Listen to each call carefully and decide whether it's <strong>Legitimate</strong> or <strong>Fraudulent</strong>.</p>
+
+<div id="quiz-container">
+    <!-- Questions will appear here -->
+</div>
+
+<div id="result-container" class="hidden">
+    <h2 id="result-message"></h2>
+    <p id="final-score"></p>
+    <button id="retry-btn" onclick="location.reload()">🔁 Retry</button>
+    <button id="next-level-btn" class="hidden" onclick="goToNextLevel()">➡️ Next Level</button>
+</div>
+
+<script>
+    const questions = [
+        {
+            audio: "static/audio1.mp3", // replace with actual file paths
+            correct: "fraud",
+            desc: "call from Police Officer"
+        },
+        {
+            audio: "static/audio2.mp3",
+            correct: "legit",
+            desc: "Bank Alert"
+        },
+        {
+            audio: "static/audio3.mp3",
+            correct: "fraud",
+            desc: "Credit Card application"
+        },
+        {
+            audio: "static/audio4.mp3",
+            correct: "legit",
+            desc: "Interview Confirmation"
+        },
+        {
+            audio: "static/audio5.mp3",
+            correct: "fraud",
+            desc: "Bank KYC"
+        }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    const quizContainer = document.getElementById("quiz-container");
+
+    function loadQuestion(index) {
+        quizContainer.innerHTML = "";
+        const q = questions[index];
+        const div = document.createElement("div");
+        div.className = "question-container";
+        div.innerHTML = `
+            <h3>Call ${index + 1}: ${q.desc}</h3>
+            <audio controls>
+                <source src="${q.audio}" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+            <div>
+                <button class="legit-btn" onclick="checkAnswer('legit')">✅ Legitimate</button>
+                <button class="fraud-btn" onclick="checkAnswer('fraud')">❌ Fraudulent</button>
+            </div>
+        `;
+        quizContainer.appendChild(div);
+    }
+
+    function checkAnswer(answer) {
+        if (answer === questions[current].correct) {
+            score++;
+        }
+        current++;
+        if (current < questions.length) {
+            loadQuestion(current);
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizContainer.classList.add("hidden");
+        const resultContainer = document.getElementById("result-container");
+        const message = document.getElementById("result-message");
+        const scoreText = document.getElementById("final-score");
+        const nextBtn = document.getElementById("next-level-btn");
+        resultContainer.classList.remove("hidden");
+
+        const percentage = (score / questions.length) * 100;
+        scoreText.innerText = `Your Score: ${score} / ${questions.length} (${percentage}%)`;
+
+        if (percentage >= 60) {
+            message.innerText = "🎉 Great job! You passed the Vishing Awareness challenge.";
+            nextBtn.classList.remove("hidden");
+        } else {
+            message.innerText = "⚠️ You didn’t reach the passing score. Try again!";
+        }
+    }
+
+    function goToNextLevel() {
+        window.location.href = "/level5";
+    }
+
+    // Load the first question on page load
+    loadQuestion(current);
+</script>
+
+</body>
+</html>

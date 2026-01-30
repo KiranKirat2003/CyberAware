@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Level 6 - UPI Payment Safety</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .safe-btn { background-color: #00ffcc; color: black; }
+        .fraud-btn { background-color: #ff4b5c; color: white; }
+        .hidden { display: none; }
+        .question-container { margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+<h1>💸 Level 6: UPI Payment Safety</h1>
+
+<div id="tutorial">
+    <h2>🛡️ UPI Safety Tips</h2>
+    <ul style="text-align: left; max-width: 600px; margin: auto;">
+        <li>🔒 Never share your UPI PIN with anyone.</li>
+        <li>📲 Always verify the recipient before sending money.</li>
+        <li>❗ Scammers may trick you into approving a "collect request".</li>
+        <li>💬 Beware of QR codes from unknown sources.</li>
+        <li>📞 No official support will ask for remote access or PINs.</li>
+    </ul>
+    <button onclick="startQuiz()" style="background-color: #00ffcc; color: black;">🚀 Start Quiz</button>
+</div>
+
+<div class="hidden" id="quiz-container"></div>
+
+<div class="hidden" id="result-container">
+    <h2 id="result-message"></h2>
+    <p id="final-score"></p>
+    <button onclick="location.reload()">🔁 Retry</button>
+    <button class="hidden" id="next-level-btn" onclick="goToLevel7()">➡️ Next Level</button>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "You receive a UPI collect request from someone claiming to be your bank for 'KYC update'.",
+            correct: "fraud"
+        },
+        {
+            text: "You send money to your friend’s verified UPI ID after confirming on a call.",
+            correct: "safe"
+        },
+        {
+            text: "A seller on OLX sends you a QR code and asks you to scan it to 'receive payment'.",
+            correct: "fraud"
+        },
+        {
+            text: "You use your UPI app to pay your electricity bill via its official app.",
+            correct: "safe"
+        },
+        {
+            text: "You get a call from 'support' asking to install AnyDesk and provide your UPI PIN.",
+            correct: "fraud"
+        }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function startQuiz() {
+        document.getElementById("tutorial").classList.add("hidden");
+        document.getElementById("quiz-container").classList.remove("hidden");
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (current >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[current];
+        const container = document.getElementById("quiz-container");
+        container.innerHTML = `
+            <div class="question-container">
+                <h3>🧩 Question ${current + 1}</h3>
+                <p>${q.text}</p>
+                <button class="safe-btn" onclick="checkAnswer('safe')">✅ Safe</button>
+                <button class="fraud-btn" onclick="checkAnswer('fraud')">❌ Fraud</button>
+            </div>
+        `;
+    }
+
+    function checkAnswer(answer) {
+        if (answer === questions[current].correct) score++;
+        current++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        document.getElementById("quiz-container").classList.add("hidden");
+        const percent = (score / questions.length) * 100;
+        document.getElementById("final-score").innerText = `Your Score: ${score} / ${questions.length} (${percent}%)`;
+
+        const resultMessage = document.getElementById("result-message");
+        if (percent >= 60) {
+            resultMessage.innerText = "🎉 Great job! You know how to stay safe on UPI.";
+            document.getElementById("next-level-btn").classList.remove("hidden");
+        } else {
+            resultMessage.innerText = "⚠️ Be cautious! UPI frauds are tricky – stay alert!";
+        }
+
+        document.getElementById("result-container").classList.remove("hidden");
+    }
+    function goToLevel7() {
+        window.location.href = "/level7";
+    }
+
+</script>
+</body>
+</html>

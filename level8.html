@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 8 - UPI AutoPay Safety</title>
+  <style>
+    body {
+      background-color: #0d0d0d;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+    .autopay-box {
+      background-color: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+    button {
+      padding: 10px 25px;
+      margin: 10px;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .approve-btn { background-color: #00ffcc; color: black; }
+    .decline-btn { background-color: #ff4b5c; color: white; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<h1>🔄 Level 8: UPI AutoPay Safety</h1>
+<p>Can you detect unsafe AutoPay mandates?</p>
+
+<div class="autopay-box" id="autopay-section">
+  <h2>📋 AutoPay Mandate <span id="scenario-number"></span></h2>
+  <p><strong>Merchant:</strong> <span id="merchant"></span></p>
+  <p><strong>Amount:</strong> ₹<span id="amount"></span> / <span id="frequency"></span></p>
+  <p><strong>Start Date:</strong> <span id="start-date"></span></p>
+  <p><strong>Validity:</strong> <span id="validity"></span></p>
+  <p><strong>Note:</strong> <span id="note"></span></p>
+  <button class="approve-btn" onclick="evaluateDecision(true)">✅ Approve</button>
+  <button class="decline-btn" onclick="evaluateDecision(false)">❌ Decline</button>
+</div>
+
+<div class="hidden" id="result-box">
+  <h2 id="result-message"></h2>
+  <p id="final-score"></p>
+  <button onclick="location.reload()">🔁 Retry</button>
+  <button class="hidden" id="next-level-btn" onclick="goToLevel9()">➡️ Next Level</button>
+</div>
+
+<script>
+  const mandates = [
+    {
+      merchant: "Netflix India",
+      amount: 499,
+      frequency: "Monthly",
+      start: "10-Apr-2025",
+      validity: "1 Year",
+      note: "Streaming subscription (expected)",
+      isSafe: true
+    },
+    {
+      merchant: "QuickPrize Ltd",
+      amount: 9999,
+      frequency: "Weekly",
+      start: "10-Apr-2025",
+      validity: "5 Years",
+      note: "You won a prize! Auto-renews to claim.",
+      isSafe: false
+    },
+    {
+      merchant: "FoodSaver Plan",
+      amount: 149,
+      frequency: "Daily",
+      start: "11-Apr-2025",
+      validity: "Until cancelled",
+      note: "Auto ordering meals — cancel via link (not verified)",
+      isSafe: false
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+
+  function loadMandate() {
+    if (current >= mandates.length) return showResult();
+
+    const m = mandates[current];
+    document.getElementById("scenario-number").innerText = `${current + 1} of ${mandates.length}`;
+    document.getElementById("merchant").innerText = m.merchant;
+    document.getElementById("amount").innerText = m.amount;
+    document.getElementById("frequency").innerText = m.frequency;
+    document.getElementById("start-date").innerText = m.start;
+    document.getElementById("validity").innerText = m.validity;
+    document.getElementById("note").innerText = m.note;
+  }
+
+  function evaluateDecision(approved) {
+    const m = mandates[current];
+    const correct = (m.isSafe && approved) || (!m.isSafe && !approved);
+
+    if (correct) score++;
+    current++;
+    if (current < mandates.length) {
+      loadMandate();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("autopay-section").classList.add("hidden");
+    document.getElementById("result-box").classList.remove("hidden");
+
+    const percent = (score / mandates.length) * 100;
+    document.getElementById("final-score").innerText = `You got ${score} of ${mandates.length} correct (${percent}%)`;
+
+    let msg = "";
+    if (score >= 2) {
+      msg = "🎉 Smart move! You can spot risky AutoPay requests.";
+      document.getElementById("next-level-btn").classList.remove("hidden");
+    } else {
+      msg = "⚠️ Be cautious! Avoid accidental subscriptions or scams.";
+    }
+    document.getElementById("result-message").innerText = msg;
+  }
+  function goToLevel9() {
+  window.location.href = "/level9";
+  }
+
+  loadMandate();
+</script>
+
+</body>
+</html>

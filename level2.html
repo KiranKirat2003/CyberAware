@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 2 - MFA Simulation</title>
+    <style>
+        body { font-family: Arial; text-align: center; background: #0d0d0d; color: white; }
+        input { padding: 10px; width: 300px; margin: 10px; }
+        button { padding: 12px 24px; background: #00ffcc; color: black; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; }
+        .intro { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: black; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; }
+        .intro-text { font-size: 24px; opacity: 0; transition: opacity 1s; color: white; }
+        .skip-btn, .mute-btn { position: absolute; top: 20px; padding: 10px 20px; background: red; color: white; border: none; cursor: pointer; }
+        .skip-btn { right: 20px; }
+        .mute-btn { left: 20px; }
+    </style>
+</head>
+<body>
+    <div class="intro" id="intro">
+        <button class="skip-btn" onclick="showEnableMFA()">Skip Intro</button>
+        <button class="mute-btn" onclick="toggleMute()">🔊 Mute</button>
+        <div class="intro-text" id="scene1">🚨 Passwords alone aren't safe!</div>
+        <div class="intro-text" id="scene2">👿 Hackers can guess or steal your password...</div>
+        <div class="intro-text" id="scene3">🛡️ Multi-Factor Authentication (MFA) adds extra protection!</div>
+        <div class="intro-text" id="scene4">🔑 You get a code in your email to confirm your identity</div>
+        <div class="intro-text" id="scene5">✅ Let's simulate MFA now!</div>
+    </div>
+
+    <div id="enable-mfa-container" style="display:none; margin-top: 20px;">
+        <h2>🛡️ Click below to enable MFA</h2>
+        <button onclick="enableMFA()">Enable MFA</button>
+    </div>
+
+    <div id="login-section" style="display:none;">
+        <h1>Level 2: Multi-Factor Authentication</h1>
+        <p>Enter your email and password to login:</p>
+        <input type="email" id="email" placeholder="Enter your email"><br>
+        <input type="password" id="password" placeholder="Enter your password"><br>
+        <button onclick="sendOTP()">Login</button>
+
+        <div id="otp-section" style="display:none; margin-top:20px;">
+            <p>Enter the OTP sent to your email:</p>
+            <input type="text" id="otp" placeholder="Enter OTP"><br>
+            <button onclick="verifyOTP()">Verify OTP</button>
+        </div>
+
+        <div id="mfa-result" style="margin-top:20px;"></div>
+        <div id="final-msg" style="margin-top: 20px; font-size: 18px; font-weight: bold;"></div>
+        <div id="next-level-container" style="margin-top: 30px; display: none;">
+            <button onclick="goToLevel3()">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        let correctPassword = localStorage.getItem("strongestPassword") || "";
+        let isMuted = false;
+        let sceneIndex = 0;
+        const introScenes = ["scene1", "scene2", "scene3", "scene4", "scene5"];
+        const sceneTexts = [
+            "Passwords alone aren't safe!",
+            "Hackers can guess or steal your password...",
+            "Multi-Factor Authentication adds extra protection.",
+            "You get a code in your email to confirm your identity.",
+            "Let's simulate MFA now!"
+        ];
+
+        function showNextScene() {
+            if (sceneIndex > 0) document.getElementById(introScenes[sceneIndex - 1]).style.opacity = "0";
+            if (sceneIndex < introScenes.length) {
+                document.getElementById(introScenes[sceneIndex]).style.opacity = "1";
+                if (!isMuted) speak(sceneTexts[sceneIndex]);
+                sceneIndex++;
+                setTimeout(showNextScene, 4000);
+            } else {
+                showEnableMFA();
+            }
+        }
+
+        function speak(text) {
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.lang = "en-US";
+            speech.rate = 1;
+            window.speechSynthesis.speak(speech);
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.querySelector(".mute-btn").innerText = isMuted ? "🔇 Unmute" : "🔊 Mute";
+        }
+
+        function showEnableMFA() {
+            document.getElementById("intro").style.display = "none";
+            document.getElementById("enable-mfa-container").style.display = "block";
+        }
+
+        function enableMFA() {
+            document.getElementById("enable-mfa-container").style.display = "none";
+            document.getElementById("login-section").style.display = "block";
+        }
+
+        setTimeout(showNextScene, 1000);
+
+        function sendOTP() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            if (password !== correctPassword) {
+                alert("Incorrect password! Try again with the strongest password from Level 1.");
+                return;
+            }
+
+            fetch("/send_otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "sent") {
+                    document.getElementById("otp-section").style.display = "block";
+                    alert("OTP sent to your email.");
+                } else {
+                    alert("Failed to send OTP. Try again.");
+                }
+            });
+        }
+
+        function verifyOTP() {
+            const otp = document.getElementById("otp").value;
+            fetch("/verify_otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ otp: otp })
+            })
+            .then(res => res.json())
+            .then(data => {
+                const resultDiv = document.getElementById("mfa-result");
+                if (data.verified) {
+                    resultDiv.innerHTML = "✅ OTP Verified! MFA simulation complete.";
+                    document.getElementById("final-msg").innerHTML = "💬 Reminder: Enable MFA on all your social media and email accounts to stay secure.";
+                    document.getElementById("next-level-container").style.display = "block";
+                } else {
+                    resultDiv.innerHTML = "❌ Incorrect OTP. Please try again.";
+                }
+            });
+        }
+
+        function goToLevel3() {
+            window.location.href = "/level3";
+        }
+    </script>
+</body>
+</html>

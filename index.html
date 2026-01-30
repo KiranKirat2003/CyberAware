@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Strength Game</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background-color: #0d0d0d; color: white; }
+    .container { margin-top: 50px; display: none; }
+    input { padding: 10px; width: 300px; }
+    .strength, .score { margin-top: 10px; font-weight: bold; }
+    .ai-box { margin-top: 20px; padding: 15px; border: 1px solid #00ffcc; border-radius: 10px; display: inline-block; }
+    button {
+      margin-top: 10px;
+      padding: 12px 24px;
+      background: linear-gradient(45deg, #ff416c, #ff4b2b);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: linear-gradient(45deg, #ff4b2b, #ff416c);
+      transform: scale(1.05);
+    }
+    .intro { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: black; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .intro-text { font-size: 24px; opacity: 0; transition: opacity 1s; }
+    .skip-btn, .mute-btn { position: absolute; top: 20px; padding: 10px 20px; background: red; color: white; border: none; cursor: pointer; }
+    .skip-btn { right: 20px; }
+    .mute-btn { left: 20px; }
+  </style>
+</head>
+<!-- Same <head> and <style> sections as before -->
+
+<body>
+  <div class="container" id="game">
+    <h1>Password Strength Checker</h1>
+    <p>You have 3 chances to create a strong password.</p>
+    <p style="color: #00ffcc; font-weight: bold;">
+  🎯 Note: You must score at least <span style="color: yellow;">75</span> to unlock Level 2.
+    </p>
+    <input type="password" id="password" placeholder="Enter password...">
+    <div class="strength" id="strength">Strength: </div>
+    <div class="score" id="score">Score: </div>
+    <button onclick="submitScore()" id="submit-btn">Submit</button>
+    <div class="ai-box" id="ai-message">👾 AI Assistant: Let's create a strong password!</div>
+    <div id="final-score" style="margin-top: 20px; font-size: 20px;"></div>
+    <div id="strongest-password" style="margin-top: 10px; font-size: 18px; font-weight: bold; color: #00ffcc;"></div>
+  </div>
+
+  <div class="intro" id="intro">
+    <button class="skip-btn" onclick="muteAndStartGame()">Skip Intro</button>
+    <button class="mute-btn" onclick="toggleMute()">🔊 Mute</button>
+    <div class="intro-text" id="scene1">⏱️ Creating a strong password</div>
+    <div class="intro-text" id="scene2">⚠️ Remember password to goto level 2</div>
+    <div class="intro-text" id="scene3">✅ Here’s how to create a strong password!</div>
+    <div class="intro-text" id="scene4">🔒 Strong password = Safe account! Stay secure online!</div>
+    <div class="intro-text" id="scene5">👍 Password length must be greater than 8 characters</div>
+    <div class="intro-text" id="scene6">👍 It must contain both lower & uppercase letters</div>
+    <div class="intro-text" id="scene7">👍 Include alphanumeric characters</div>
+    <div class="intro-text" id="scene8">👍 Add special characters such as @, #, $, etc.</div>
+    <div class="intro-text" id="scene9">✅ Now build your strong password!</div>
+  </div>
+
+  <script>
+    let attempts = 0;
+    let scores = [];
+    let passwords = [];
+    let strongestPassword = "";
+    let isMuted = false;
+
+    function submitScore() {
+      const passwordInput = document.getElementById("password");
+      const password = passwordInput.value;
+
+      fetch("/check_password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: password })
+      })
+      .then(response => response.json())
+      .then(data => {
+        const scoreValue = data.score;
+        scores.push(scoreValue);
+        passwords.push(password);
+        attempts++;
+        passwordInput.value = "";
+
+        document.getElementById("strength").innerText = `Strength: ${data.strength}`;
+        document.getElementById("score").innerText = `Score: ${scoreValue}`;
+
+        let message = "";
+        if (data.strength === "Very Weak") message = "Try adding more characters and symbols!";
+        else if (data.strength === "Weak") message = "Add numbers and uppercase letters.";
+        else if (data.strength === "Moderate") message = "Almost there! Add special characters.";
+        else message = "Great! Your password is strong!";
+        document.getElementById("ai-message").innerText = `👾 AI Assistant: ${message}`;
+
+        if (attempts >= 3) {
+          const maxScore = Math.max(...scores);
+          strongestPassword = passwords[scores.indexOf(maxScore)];
+          localStorage.setItem("strongestPassword", strongestPassword);
+
+          document.getElementById("final-score").innerText = `Level 1 Complete! Highest Score: ${maxScore}`;
+          document.getElementById("strongest-password").innerText = `Strongest Password: ${strongestPassword}`;
+
+          passwordInput.disabled = true;
+          document.getElementById("submit-btn").disabled = true;
+
+          if (!document.getElementById("next-level-btn")) {
+  		const nextButton = document.createElement("button");
+  		nextButton.id = "next-level-btn";
+
+  		if (maxScore >= 75) {
+   		 nextButton.innerText = "Next Level";
+   		 nextButton.onclick = startLevel2;
+ 		 } else {
+   		 nextButton.innerText = "Try Again to Unlock Next Level";
+    		nextButton.disabled = true;
+    		nextButton.style.background = "gray";
+    		nextButton.style.cursor = "not-allowed";
+  		}
+
+  	document.getElementById("game").appendChild(nextButton);
+	}
+
+        }
+      })
+      .catch(() => {
+        document.getElementById("ai-message").innerText = "👾 AI Assistant: Oops! Something went wrong. Try again.";
+      });
+    }
+
+    function startLevel2() {
+      window.location.href = "/level2";
+    }
+
+    document.getElementById("password").addEventListener("input", function () {
+      const password = this.value;
+      fetch("/check_password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: password })
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          document.getElementById("strength").innerText = `Strength: ${data.strength}`;
+          document.getElementById("score").innerText = `Score: ${data.score}`;
+        });
+    });
+
+    // Intro scenes
+    const introScenes = [
+      "scene1", "scene2", "scene3", "scene4", "scene5",
+      "scene6", "scene7", "scene8", "scene9"
+    ];
+    const sceneTexts = [
+      "Creating a strong password?",
+      "Remember the password to go to level 2",
+      "Here’s how to create a strong password!",
+      "Strong password equals Safe account! Stay secure online!",
+      "Password length must be greater than 8 characters.",
+      "It must contain both lower and uppercase letters.",
+      "Include alphanumeric characters.",
+      "Add special characters such as @, #, $, etc.",
+      "Now build your strong password!"
+    ];
+    let sceneIndex = 0;
+
+    function showNextScene() {
+      if (sceneIndex > 0) {
+        document.getElementById(introScenes[sceneIndex - 1]).style.opacity = "0";
+      }
+      if (sceneIndex < introScenes.length) {
+        document.getElementById(introScenes[sceneIndex]).style.opacity = "1";
+        if (!isMuted) speak(sceneTexts[sceneIndex]);
+        sceneIndex++;
+        setTimeout(showNextScene, 5000);
+      } else {
+        startGame();
+      }
+    }
+
+    function startGame() {
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("game").style.display = "block";
+    }
+
+    function muteAndStartGame() {
+      isMuted = true;
+      document.querySelector(".mute-btn").innerText = "🔇 Unmute";
+      startGame();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.querySelector(".mute-btn").innerText = isMuted ? "🔇 Unmute" : "🔊 Mute";
+    }
+
+    function speak(text) {
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-UK";
+      speech.rate = 1;
+      window.speechSynthesis.speak(speech);
+    }
+
+    setTimeout(showNextScene, 1000);
+  </script>
+</body>
+</html>

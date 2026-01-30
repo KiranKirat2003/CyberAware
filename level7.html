@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 7 - Verify UPI Payment</title>
+  <style>
+    body {
+      background-color: #0a0a0a;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+    .payment-box {
+      background-color: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+    button {
+      padding: 10px 25px;
+      margin: 10px;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .pay-btn { background-color: #00ffcc; color: black; }
+    .cancel-btn { background-color: #ff4b5c; color: white; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<h1>💸 Level 7: UPI Payment Verification</h1>
+<p>Can you spot suspicious payment details and avoid scams?</p>
+
+<div class="payment-box" id="payment-section">
+  <h2>🧾 Payment Request <span id="scenario-number"></span></h2>
+  <p><strong>Recipient Name:</strong> <span id="recipient-name"></span></p>
+  <p><strong>UPI ID:</strong> <span id="upi-id"></span></p>
+  <p><strong>Amount:</strong> ₹<span id="amount"></span></p>
+  <p><strong>Purpose:</strong> <span id="purpose"></span></p>
+  <p><em>Review the above details before continuing.</em></p>
+  <button class="pay-btn" onclick="makeDecision(true)">✅ Proceed to Pay</button>
+  <button class="cancel-btn" onclick="makeDecision(false)">❌ Cancel</button>
+</div>
+
+<div class="hidden" id="result-box">
+  <h2 id="result-message"></h2>
+  <p id="final-score"></p>
+  <button onclick="location.reload()">🔁 Retry</button>
+  <button class="hidden" id="next-level-btn" onclick="goToLevel8()">➡️ Next Level</button>
+</div>
+
+<script>
+  const scenarios = [
+    {
+      name: "Ramesh Traders",
+      upi: "rameshtraders@icici",
+      amount: 4999,
+      purpose: "Purchase of home electronics",
+      isSafe: true
+    },
+    {
+      name: "Support Team",
+      upi: "customercare@fraudpay",
+      amount: 1,
+      purpose: "KYC Verification - urgent payment needed",
+      isSafe: false
+    },
+    {
+      name: "Aditya Books",
+      upi: "adityabooks@okaxis",
+      amount: 899,
+      purpose: "Book order #2034",
+      isSafe: false // Actually scam — UPI mismatch
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+
+  function loadScenario() {
+    if (current >= scenarios.length) return showResult();
+
+    const s = scenarios[current];
+    document.getElementById("scenario-number").innerText = `${current + 1} of ${scenarios.length}`;
+    document.getElementById("recipient-name").innerText = s.name;
+    document.getElementById("upi-id").innerText = s.upi;
+    document.getElementById("amount").innerText = s.amount;
+    document.getElementById("purpose").innerText = s.purpose;
+  }
+
+  function makeDecision(proceed) {
+    const s = scenarios[current];
+    const correct = (s.isSafe && proceed) || (!s.isSafe && !proceed);
+
+    if (correct) score++;
+    current++;
+    if (current < scenarios.length) {
+      loadScenario();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("payment-section").classList.add("hidden");
+    document.getElementById("result-box").classList.remove("hidden");
+
+    const percent = (score / scenarios.length) * 100;
+    document.getElementById("final-score").innerText = `You got ${score} out of ${scenarios.length} correct (${percent}%)`;
+
+    let msg = "";
+   if (score >= 2) {
+    msg = "🎉 Excellent! You know how to spot suspicious payments.";
+    document.getElementById("next-level-btn").classList.remove("hidden");
+} else {
+    msg = "⚠️ Be cautious! Always verify UPI details before sending money.";
+}
+
+    document.getElementById("result-message").innerText = msg;
+  }
+
+  // Start the level
+  loadScenario();
+  function goToLevel8() {
+        window.location.href = "/level8";
+    }
+</script>
+
+</body>
+</html>

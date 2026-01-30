@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Level 5 - Phishing Link Detection</title>
+<style>
+        body { font-family: Arial; background-color: #0d0d0d; color: white; text-align: center; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
+        .safe-btn { background-color: #00ffcc; color: black; }
+        .phish-btn { background-color: #ff4b5c; color: white; }
+        .hidden { display: none; }
+        .question-container { margin-bottom: 30px; }
+        .intro { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: black; z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .intro-text { font-size: 24px; color: white; opacity: 0; transition: opacity 1s ease-in-out; margin: 20px; }
+        .skip-btn, .mute-btn {
+            position: absolute; top: 20px; padding: 10px 20px; background: red; color: white; border: none; cursor: pointer;
+        }
+        .skip-btn { right: 20px; }
+        .mute-btn { left: 20px; }
+	
+    </style>
+</head>
+<body>
+<div class="intro" id="intro">
+<button class="skip-btn" onclick="startQuiz()">Skip Intro</button>
+<button class="mute-btn" onclick="toggleMute()">🔊 Mute</button>
+<div class="intro-text" id="scene1">🔍 Looks can be deceiving.</div>
+<div class="intro-text" id="scene2">🕵️‍♂️ Some links may look real...</div>
+<div class="intro-text" id="scene3">⚠️ ...but lead to dangerous places!</div>
+<div class="intro-text" id="scene4">🔐 Always double-check before you click.</div>
+<div class="intro-text" id="scene5">🎯 Let’s test your skills. Identify the phishing links.</div>
+</div>
+<h1>🧠 Level 5: Phishing Link Awareness</h1>
+<div class="hidden" id="tutorial"><h2>🛡️ How to Identify Phishing Links</h2><ul style="text-align: left; max-width: 600px; margin: auto;"><li>🔍 Check the domain carefully – look out for slight misspellings (like "paypa1.com" instead of "paypal.com").</li><li>📛 Be cautious of strange subdomains – "facebook.com.security-alert.ru" is not Facebook.</li><li>🔒 Look for HTTPS, but don’t trust it blindly – scammers can use HTTPS too!</li><li>📬 Don’t click links in suspicious emails – navigate to the site manually if in doubt.</li></ul><button onclick="startRealQuiz()" style="background-color: #00ffcc; color: black; font-weight: bold;">🚀 Start Quiz</button></div><div class="hidden" id="quiz-container"></div>
+<div class="hidden" id="result-container">
+<h2 id="result-message"></h2>
+<p id="final-score"></p>
+<button onclick="location.reload()">🔁 Retry</button>
+<button class="hidden" id="next-level-btn" onclick="goToLevel6()">➡️ Next Level</button>
+</div>
+<script>
+    const scenes = ["scene1", "scene2", "scene3", "scene4", "scene5"];
+    const sceneTexts = [
+        "Looks can be deceiving.",
+        "Some links may look real...",
+        "...but lead to dangerous places!",
+        "Always double-check before you click.",
+        "Let’s test your skills. Identify the phishing links."
+    ];
+    let isMuted = false;
+    let sceneIndex = 0;
+
+    function showNextScene() {
+        if (sceneIndex > 0) document.getElementById(scenes[sceneIndex - 1]).style.opacity = "0";
+        if (sceneIndex < scenes.length) {
+            const el = document.getElementById(scenes[sceneIndex]);
+            el.style.opacity = "1";
+            if (!isMuted) speak(sceneTexts[sceneIndex]);
+            sceneIndex++;
+            setTimeout(showNextScene, 4000);
+        } else {
+            startQuiz();
+        }
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        document.querySelector(".mute-btn").innerText = isMuted ? "🔇 Unmute" : "🔊 Mute";
+    }
+
+    function speak(text) {
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = "en-US";
+        speech.rate = 1;
+        window.speechSynthesis.speak(speech);
+    }
+
+    
+function startQuiz() {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("tutorial").classList.remove("hidden");
+}
+
+function startRealQuiz() {
+    document.getElementById("tutorial").classList.add("hidden");
+    document.getElementById("quiz-container").classList.remove("hidden");
+    loadQuestion();
+}
+
+
+
+    const questions = [
+        {
+            url: "https://secure-paypal.com-userlogin.cc",
+            correct: "phishing",
+            desc: "PayPal login page"
+        },
+        {
+            url: "https://accounts.google.com/ServiceLogin",
+            correct: "safe",
+            desc: "Google official login page"
+        },
+        {
+            url: "https://facebook.com-securityalert.ru",
+            correct: "phishing",
+            desc: "Fake Facebook warning"
+        },
+        {
+            url: "https://www.apple.com/id/login",
+            correct: "safe",
+            desc: "Apple login portal"
+        },
+        {
+            url: "https://netflix-billing-update.com/reset",
+            correct: "phishing",
+            desc: "Netflix billing scam"
+        }
+    ];
+
+    let score = 0;
+    let current = 0;
+
+    function loadQuestion() {
+        if (current >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[current];
+        const quiz = document.getElementById("quiz-container");
+        quiz.innerHTML = `
+            <div class="question-container">
+                <h3>🔗 Link ${current + 1}: ${q.desc}</h3>
+                <p><code>${q.url}</code></p>
+                <button class="safe-btn" onclick="checkAnswer('safe')">✅ Safe</button>
+                <button class="phish-btn" onclick="checkAnswer('phishing')">❌ Phishing</button>
+            </div>
+        `;
+    }
+
+    function checkAnswer(answer) {
+        if (answer === questions[current].correct) score++;
+        current++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        document.getElementById("quiz-container").classList.add("hidden");
+        const percent = (score / questions.length) * 100;
+        document.getElementById("final-score").innerText = `Your Score: ${score} / ${questions.length} (${percent}%)`;
+        const resultMessage = document.getElementById("result-message");
+
+        if (percent >= 50) {
+            resultMessage.innerText = "🎉 Well done! You can identify suspicious links.";
+            document.getElementById("next-level-btn").classList.remove("hidden");
+        } else {
+            resultMessage.innerText = "⚠️ You didn’t reach the passing score. Be cautious with unknown links!";
+        }
+
+        document.getElementById("result-container").classList.remove("hidden");
+    }
+
+    function goToLevel6() {
+        window.location.href = "/level6";
+    }
+
+    // Start the intro
+    function startIntro() {
+    showNextScene();
+}
+
+    startIntro();
+
+
+
+</script>
+</body>
+</html>

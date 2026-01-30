@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 3 - Spot the Phishing</title>
+  <style>
+    body { font-family: Arial; background: #0d0d0d; color: white; padding: 30px; }
+    .email-box {
+      background: #1a1a1a;
+      border: 2px solid #333;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .email-box:hover { border-color: #00ffcc; }
+    label { display: block; margin-bottom: 20px; cursor: pointer; }
+    button {
+      padding: 10px 20px;
+      background: #00ffcc;
+      color: black;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .result, .score {
+      margin-top: 20px;
+      font-size: 18px;
+      color: yellow;
+    }
+    #quiz-section, #final-section { display: none; }
+    #intro-text {
+      white-space: pre-line;
+      font-size: 18px;
+      color: #00ffcc;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Section -->
+  <div id="intro-section">
+    <h1>Level 3: Spot the Phishing Email 🎯</h1>
+    <p style="color: #00ffcc; font-weight: bold;">
+      🎯 You must score at least <span style="color: yellow;">3 out of 4</span> to unlock Level 4.
+    </p>
+
+    <p id="intro-text"></p>
+    <div style="margin-top: 10px;">
+      <button id="mute-btn" onclick="toggleMute()">🔊 Mute</button>
+      <button onclick="playIntro()">▶️ Replay</button>
+    </div>
+
+    <button onclick="startQuiz()" style="margin-top: 20px;">Start Level 3</button>
+  </div>
+
+  <!-- Quiz Section -->
+  <div id="quiz-section">
+    <h2>Question <span id="qnum">1</span> of 4</h2>
+    <p>Select the phishing email below:</p>
+    <form id="quiz-form"></form>
+    <button onclick="submitAnswer()">Submit Answer</button>
+    <div class="result" id="result"></div>
+    <div class="score" id="score">Score: 0</div>
+  </div>
+
+  <!-- Final Score Section -->
+  <div id="final-section">
+    <h2>🎉 Level 3 Complete!</h2>
+    <p id="final-score-text"></p>
+    <div id="next-level-container" style="margin-top: 20px; display: none;">
+      <button onclick="goToLevel4()">➡️ Next Level</button>
+    </div>
+  </div>
+
+  <script>
+    // Voice intro
+    let isMuted = false;
+    const introLines = [
+      "Welcome to Level 3 of CyberAware.",
+      "You’ve joined the Cyber Security Response Team.",
+      "Your mission is to investigate suspicious emails flagged by the system.",
+      "Some are real, and some are phishing attempts.",
+      "Your job is to spot the fake ones before users fall for them.",
+      "You need at least 3 correct answers to proceed to the next level."
+    ];
+    let introIndex = 0;
+
+    function speak(text) {
+      if (isMuted) return;
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-US";
+      speech.rate = 1;
+      window.speechSynthesis.speak(speech);
+    }
+
+    function playIntro() {
+      introIndex = 0;
+      document.getElementById("intro-text").innerText = "";
+      nextLine();
+    }
+
+    function nextLine() {
+      if (introIndex < introLines.length) {
+        const line = introLines[introIndex];
+        document.getElementById("intro-text").innerText += "🔹 " + line + "\n";
+        speak(line);
+        introIndex++;
+        setTimeout(nextLine, 4000);
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("mute-btn").innerText = isMuted ? "🔇 Unmute" : "🔊 Mute";
+      if (!isMuted) playIntro();
+    }
+
+    setTimeout(playIntro, 1000);
+
+    // Quiz logic
+    const questions = [
+      {
+        emails: [
+          {
+            from: "support@netflixbilling.com",
+            subject: "Urgent: Update your billing info",
+            body: "We couldn’t process your payment. Click here or your account will be suspended.",
+            phishing: true
+          },
+          {
+            from: "no-reply@netflix.com",
+            subject: "Your monthly receipt",
+            body: "Thanks for your payment! Your Netflix subscription is active.",
+            phishing: false
+          }
+        ]
+      },
+      {
+        emails: [
+          {
+            from: "hr@company.com",
+            subject: "Updated leave policy",
+            body: "Click this Google Docs link for updated rules.",
+            phishing: false
+          },
+          {
+            from: "admin@companny-security.com",
+            subject: "Immediate action required",
+            body: "We've detected unusual activity. Log in now or be locked out.",
+            phishing: true
+          }
+        ]
+      },
+      {
+        emails: [
+          {
+            from: "paypa1@secure-payments.com",
+            subject: "Your PayPal account is restricted",
+            body: "Login now to restore access.",
+            phishing: true
+          },
+          {
+            from: "service@paypal.com",
+            subject: "Transaction receipt",
+            body: "Thanks for your recent payment of $29.99 to Spotify.",
+            phishing: false
+          }
+        ]
+      },
+      {
+        emails: [
+          {
+            from: "hello@linkedin.com",
+            subject: "New connection request",
+            body: "You have a new connection request from Sarah.",
+            phishing: false
+          },
+          {
+            from: "alerts@linkediin-update.com",
+            subject: "Unusual login attempt",
+            body: "Someone tried to log in. Please click to verify.",
+            phishing: true
+          }
+        ]
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+      document.getElementById("intro-section").style.display = "none";
+      document.getElementById("quiz-section").style.display = "block";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const form = document.getElementById("quiz-form");
+      const q = questions[currentQuestion];
+      document.getElementById("qnum").innerText = currentQuestion + 1;
+      document.getElementById("result").innerText = "";
+
+      form.innerHTML = q.emails.map((email, index) => `
+        <label>
+          <input type="radio" name="email" value="${index}">
+          <div class="email-box">
+            <strong>From:</strong> ${email.from}<br>
+            <strong>Subject:</strong> ${email.subject}<br><br>
+            ${email.body}
+          </div>
+        </label>
+      `).join("");
+    }
+
+    function submitAnswer() {
+      const selected = document.querySelector('input[name="email"]:checked');
+      const result = document.getElementById("result");
+
+      if (!selected) {
+        result.innerText = "⚠️ Please select an email.";
+        return;
+      }
+
+      const pickedIndex = parseInt(selected.value);
+      const pickedEmail = questions[currentQuestion].emails[pickedIndex];
+
+      if (pickedEmail.phishing) {
+        score++;
+        result.innerText = "✅ Correct! That was a phishing email.";
+      } else {
+        result.innerText = "❌ Incorrect! That was a real email.";
+      }
+
+      document.getElementById("score").innerText = `Score: ${score}`;
+
+      // Next question after delay
+      setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          showFinalScore();
+        }
+      }, 2000);
+    }
+
+    function showFinalScore() {
+      document.getElementById("quiz-section").style.display = "none";
+      document.getElementById("final-section").style.display = "block";
+      document.getElementById("final-score-text").innerText = `You got ${score} out of ${questions.length} correct.`;
+      localStorage.setItem("level3Score", score);
+
+      if (score > 2) {
+        document.getElementById("next-level-container").style.display = "block";
+      } else {
+        document.getElementById("final-score-text").innerText += " ❌ You need at least 3 to proceed to the next level.";
+      }
+    }
+
+    function goToLevel4() {
+      window.location.href = "/level4";
+    }
+  </script>
+</body>
+</html>

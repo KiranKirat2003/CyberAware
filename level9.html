@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 9 - Easy CTF</title>
+  <style>
+    body {
+      background-color: #0b0b0b;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+    .challenge-box {
+      background-color: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 0 10px #00ffcc;
+    }
+    input[type="text"] {
+      padding: 10px;
+      width: 80%;
+      margin: 10px auto;
+      border-radius: 5px;
+      border: none;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 25px;
+      margin-top: 10px;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .submit-btn { background-color: #00ffcc; color: black; }
+    .hidden { display: none; }
+    .result-box { margin-top: 30px; }
+  </style>
+</head>
+<body>
+
+<h1>🏴 Level 9: Easy Capture The Flag</h1>
+<p>All flags follow the format <code>cyber{...}</code>. Solve at least 2 to pass.</p>
+
+<!-- Challenge 1 -->
+<div class="challenge-box">
+  <h2>🔄 Challenge 1: Read Backwards</h2>
+  <p>This message was found in a suspicious note:<br>
+  <code>olleh}</code></p>
+  <p>Reverse it to get the flag.</p>
+  <input type="text" id="flag1" placeholder="Enter flag for Challenge 1" />
+  <button class="submit-btn" onclick="checkFlag(1)">Submit</button>
+  <p id="feedback1"></p>
+</div>
+
+<!-- Challenge 2 -->
+<div class="challenge-box">
+  <h2>🔍 Challenge 2: Fake URL</h2>
+  <p>Which domain looks suspicious?<br>
+  <code>https://facebook.login-alerts-security.com</code></p>
+  <p>Enter the full fake domain inside cyber{}</p>
+  <input type="text" id="flag2" placeholder="Enter flag for Challenge 2" />
+  <button class="submit-btn" onclick="checkFlag(2)">Submit</button>
+  <p id="feedback2"></p>
+</div>
+
+<!-- Challenge 3 -->
+<div class="challenge-box">
+  <h2>📁 Challenge 3: Suspicious Log</h2>
+  <p>Log: <code>[ALERT] Accessed /files/backup.zip</code></p>
+  <p>What file was accessed?</p>
+  <input type="text" id="flag3" placeholder="Enter flag for Challenge 3" />
+  <button class="submit-btn" onclick="checkFlag(3)">Submit</button>
+  <p id="feedback3"></p>
+</div>
+
+<!-- Result -->
+<div class="result-box hidden" id="final-result">
+  <h2 id="result-message"></h2>
+  <p id="final-score"></p>
+  <button onclick="location.reload()">🔁 Retry</button>
+  <button class="hidden" id="game-complete-btn" onclick="gameCompleted()">🎮 Game Completed</button>
+</div>
+
+<script>
+  const correctFlags = {
+    1: "cyber{hello}",
+    2: "cyber{login-alerts-security.com}",
+    3: "cyber{backup.zip}"
+  };
+
+  let score = 0;
+  let attempts = 0;
+  const submitted = {};
+
+  function checkFlag(challengeNum) {
+    if (submitted[challengeNum]) return;
+
+    const input = document.getElementById(`flag${challengeNum}`).value.trim().toLowerCase();
+    const feedback = document.getElementById(`feedback${challengeNum}`);
+
+    submitted[challengeNum] = true;
+    attempts++;
+
+    if (input === correctFlags[challengeNum]) {
+      feedback.innerText = "✅ Correct!";
+      feedback.style.color = "lime";
+      score++;
+    } else {
+      feedback.innerText = "❌ Incorrect. Flag format is cyber{...}";
+      feedback.style.color = "red";
+    }
+
+    if (attempts >= 3) {
+      showFinalResult();
+    }
+  }
+
+  function showFinalResult() {
+    document.getElementById("final-result").classList.remove("hidden");
+
+    const percent = (score / 3) * 100;
+    document.getElementById("final-score").innerText = `You solved ${score} of 3 challenges (${percent}%)`;
+
+    const msg = document.getElementById("result-message");
+    if (score >= 2) {
+      msg.innerText = "🎉 Great job! You passed the beginner CTF!";
+      document.getElementById("game-complete-btn").classList.remove("hidden");
+    } else {
+      msg.innerText = "⚠️ You need more practice — try again!";
+    }
+  }
+
+  function gameCompleted() {
+    window.location.href = "/game_completed";
+  }
+</script>
+
+</body>
+</html>
